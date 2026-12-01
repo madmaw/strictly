@@ -53,7 +53,10 @@ export function useDefaultMobxFormHooks<
   const onFieldValueChange = useCallback(
     <Path extends keyof F>(path: Path, value: ValueTypeOfField<F[Path]>) => {
       const activeValidation = peek(() => model.getValidation(path))
-      const validation = Math.min(activeValidation, Validation.Changed)
+      const validation =
+        activeValidation < Validation.Changed
+          ? activeValidation
+          : Validation.Changed
       model.setFieldValue<Path>(path, value, validation)
     },
     [model],
@@ -83,7 +86,10 @@ export function useDefaultMobxFormHooks<
         ])
         // only start validation if the user has changed the field and there isn't already an error visible
         if (validate) {
-          const validation = Math.max(Validation.Changed, activeValidation)
+          const validation =
+            activeValidation > Validation.Changed
+              ? activeValidation
+              : Validation.Changed
           // further workaround to make sure we don't downgrade the existing validation
           model.validateField(path, validation)
         }
