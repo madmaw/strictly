@@ -46,7 +46,7 @@
   },
   "devDependencies": {
     "@strictly/typescript": "workspace:*",
-    "@types/node": "^26.6.11",
+    "@types/node": "catalog:",
     "oxlint": "catalog:"
   },
   "peerDependencies": {
