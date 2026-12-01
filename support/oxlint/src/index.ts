@@ -18,9 +18,12 @@ type RestrictedImportPath = {
 }
 
 type RestrictedImportPattern = {
-  regex: string
   message: string
-}
+} & (
+  | { regex: string }
+  // gitignore style globs, where a leading `!` re-allows paths matched by an earlier glob
+  | { group: string[] }
+)
 
 type RestrictedImports = {
   paths: RestrictedImportPath[]
@@ -270,7 +273,12 @@ export function createOxlintConfig({
           {
             message:
               "you can't import subfolders from workspace packages, export the file in the package instead",
-            regex: `^(?!${workspaceScope}/[^\\/]*/((config)|(preview)))(${workspaceScope})\\/[^\\/]*\\/.*$`,
+            group: [
+              `${workspaceScope}/*/**`,
+              ...['config', 'main', 'preview'].map(
+                (subpath) => `!${workspaceScope}/*/${subpath}`,
+              ),
+            ],
           },
         ],
       },
